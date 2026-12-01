@@ -1,7 +1,7 @@
 # オープンデータ位置情報取得サービス
 
 - 2026年07月03日 v0.1.0 公開
-- 2026年10月31日 データ更新
+- 2026年12月01日 データ更新
 
 ## 目次
 
@@ -89,7 +89,7 @@
 
   |団体コード |団体名 |☆収集 |☆API |サイトのURL1 |サイトのURL2 |サイトのURL3 |初回登録日 |更新日 |☆備考 |
   |---------|------|-----|-----|------------|------------|------------|---------|------|---- |
-  |010006 |北海道   |○   |[CKAN](https://www.harp.lg.jp/opendata/api/package_list) |<A HREF="http://www.pref.hokkaido.lg.jp/ss/jsk/opendata/opendata.htm" TARGET="_blank" REL="noopener">サイト1</A> |<A HREF="https://www.harp.lg.jp/opendata/" TARGET="_blank" REL="noopener">サイト2</A> | | | |2026年7月から |
+  |010006 |北海道   |○   |[CKAN](https://www.harp.lg.jp/opendata/api/package_list) |<A HREF="http://www.pref.hokkaido.lg.jp/ss/jsk/opendata/opendata.htm" TARGET="_blank" REL="noopener">サイト1</A> |<A HREF="https://www.harp.lg.jp/opendata/" TARGET="_blank" REL="noopener">サイト2</A> | | | |2026年7月から、11月分収集できず |
   |011002 |北海道<BR>札幌市 |○   |[CKAN](https://ckan.pf-sapporo.jp/api/3/action/package_list) | | | | | |2026年7月から |
   |014257 |北海道<BR>上砂川町 |○    |[CKAN](https://data.bodik.jp/api/3/action/package_search?facet.limit=-1&facet.field=["name"]&fq=name:014257_*&sort=&rows=0) |<A HREF="https://odcs.bodik.jp/014257/" TARGET="_blank" REL="noopener">サイト1</A> |     |     | | |name:014257_*を抽出 |
   |020001 |青森県   |○   |[シラサギ](https://opendata.pref.aomori.lg.jp/api/package_list?limit=0&offset=0) |<A HREF="https://opendata.pref.aomori.lg.jp/" TARGET="_blank" REL="noopener">サイト1</A> | | | |2019/3/11 |収集は約100件／日 |
