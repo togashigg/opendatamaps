@@ -284,6 +284,7 @@ class Crawler:
                     if type(resource['_table_']) is dict:
                         res_tables = resource['_table_']
                     for res_i, res_key in enumerate(res_tables.keys()):
+                        logger.debug('[' + str(res_i) + ']' + res_key + ' start')
                         if res_i > 0:
                             print('\t\t', end='')
                         if res_key != '':
@@ -292,6 +293,10 @@ class Crawler:
                             print(res_tables[res_key])
                             continue
                         res_table = res_tables[res_key]
+                        if len(res_table) > 0 and len(res_table[0]) > 0 \
+                        and type(res_table[0][0]) == str and res_table[0][0] == '#LINK':
+                            # Linkeddata形式
+                            res_table = self.table_from_linkeddata(res_table)
                         # 表形式の項目名からマップ情報を作成する
                         resource['_map_'] = None
                         resource = self.make_map_from_table(resource, package_kind, res_table)
@@ -343,7 +348,7 @@ class Crawler:
                 continue
             sites[k] = v
         # 復帰
-        logger.info('get_opendata_sites() ended, sites=' + str(sites))
+        logger.info('get_opendata_sites() ended, sites=' + str(len(sites)))
         return sites
 
     def get_names(self):
@@ -470,7 +475,7 @@ class Crawler:
             # logger.debug('OK requests.get(), size=' + str(len(content)))
 
         # 復帰
-        logger.info('url_get() ended, file=' + str(file))
+        logger.info('url_get() ended, content=' + str('None' if content is None else len(content)))
         return content
 
     def convert_to_utf8(self, content, rows=0):
@@ -617,13 +622,13 @@ class Crawler:
         # 名称リスト初期化
         self.__data_name_dict = {}
         for i, rec in enumerate(table):
-            if i < info['header']:
+            if i <= info['header']:
                 continue
             if len(rec) == 0 \
             or (type(rec[0]) == str and len(rec[0]) > 0 and rec[0][0] == '#'):
                 continue
-            if rec == table[info['header']-1]:
-                # 見出し行が途中にある場合は無視する
+            if rec == table[info['header']]:
+                # 見出し行が途中にもある場合は無視する
                 continue
             name = ''
             for n in info['name']:
@@ -640,13 +645,13 @@ class Crawler:
             else:
                 self.__data_name_dict[name] = 1
         # テーブルデータをマップ情報に変換する
-        headers = list(table[info['header']-1])
+        headers = list(table[info['header']])
         for i in range(len(headers)):
             if headers[i] == '':
                 headers[i] = '#' + ('000'+str(i+1))[-4:]
         no = 0;
         for i in range(len(table)):
-            if i < info['header']:
+            if i <= info['header']:
                 continue
             if len(table[i]) == 0 \
             or (type(table[i][0]) == str \
@@ -655,8 +660,8 @@ class Crawler:
             if len(table[i]) > 0 and isinstance(table[i][0], str) \
             and table[i][0][:3] == '記入例':
                 continue
-            if table[i] == table[info['header']-1]:
-                # 見出し行が途中にある場合は無視する
+            if table[i] == table[info['header']]:
+                # 見出し行が途中にもある場合は無視する
                 continue
             name = ''
             for n in info['name']:
@@ -771,7 +776,7 @@ class Crawler:
         try:
             if not os.path.exists(cache_dir):
                 os.makedirs(cache_dir)
-            content = json.dumps(mapping_data, ensure_ascii=False).replace('}, {', '},\n{')
+            content = json.dumps(mapping_data, ensure_ascii=False).replace('}]}, {', '}]},\n{')
             with open(save_path, 'w') as f:
                 f.write(content)
         except Exception as e:
@@ -2101,7 +2106,7 @@ class Crawler:
                     [self.LAT_ITEM_LIST_RE], [self.LAT_ITEM_IGNORE_RE])
             map_info['lng'] = self.header_item_check(header, \
                     [self.LNG_ITEM_LIST_RE], [self.LNG_ITEM_IGNORE_RE])
-            map_info['header'] = t + 1
+            map_info['header'] = t
             # logger.debug('(1)map_info=' + str(map_info))
             # 各項目を補正する
             map_info = self.header_item_correct(header, map_info)
@@ -2109,7 +2114,7 @@ class Crawler:
             # 追加情報と判断
             used_index = [map_info['lat'], map_info['lng']]	# ,map_info['id']]
             # used_index.extend(map_info['name'])
-            map_info['info'] = [i for i in range(len(title_rows[map_info['header']-1])) \
+            map_info['info'] = [i for i in range(len(title_rows[map_info['header']])) \
                     if i not in used_index]
             # logger.debug('(3)map_info=' + str(map_info))
             if ((map_info['lat'] >= 0 and map_info['lng'] >= 0) \
@@ -2139,9 +2144,10 @@ class Crawler:
                             if k in ['id','name','lat','lng','address']})
                 map_msg += '=' + str(title_rows[hit_i])
             logger.info('必須項目なし, ['+str(hit_i)+']='+str(map_hit[hit_i]))
+            logger.info('title_rows=' + str(title_rows))
             map_info = {}
         else:
-            logger.debug('headers=' + str(title_rows[map_info['header']-1]))
+            logger.debug('headers=' + str(title_rows[map_info['header']]))
         resource['_map_'] = map_info
         resource['_map_msg_'] = map_msg
 
@@ -2247,8 +2253,7 @@ class Crawler:
                 continue
             table.append(rec)
         # 復帰
-        logger.info('table_from_csv() ended, rc=' + str(len(table)) \
-                + ' table[:5]=' + str(table[:5]))
+        logger.info('table_from_csv() ended, rc=' + str(len(table)))
         return table
 
     def table_from_tsv(self, content):
@@ -2260,34 +2265,8 @@ class Crawler:
         table = [v for v in csv.reader( \
                 content.replace('\r\n', '\n').replace('\r','\n').split('\n'),
                 delimiter='\t', quotechar=None)]
-        if len(table) > 0 and len(table[0]) > 0 \
-        and type(table[0][0]) == str and table[0][0] == '#LINK':
-            # LinkTable形式
-            logger.debug('#LINK形式')
-            property = True
-            link_data = []
-            for i in range(len(table)):
-                if len(table[i]) == 0 or len(table[i][0]) == 0:
-                    continue;
-                if property:
-                    if table[i][0][0] == '#':
-                        if table[i][0] == '#property':
-                            properties = [v[0] for v in table[i+1:] \
-                                    if len(v)>0 and v[0][0]!='#' \
-                                    and not LINKEDDATA_STANDARD_PROPERTY_RE.match(v[0])]
-                            logger.debug('properties=' + str(properties))
-                            if len(properties) == 0:
-                                link_data.append(['id'] + table[i][1:])
-                            else:
-                                link_data.append(['名称'] + table[i][1:])
-                        continue
-                    else:
-                        property = False
-                link_data.append(table[i])
-            table = link_data
         # 復帰
-        logger.info('table_from_tsv() ended, rc=' + str(len(table)) \
-                + ', table[:5]=' + str(table[:5]))
+        logger.info('table_from_tsv() ended, rc=' + str(len(table)))
         return table
 
     def table_from_xls(self, file, rows=0):
@@ -2332,7 +2311,7 @@ class Crawler:
                     if rows > 0  and len(table) >= rows:
                         break
                 # logger.debug(str(sheet_i)+'_'+sheet_name+'=' + str(table).replace('], [', '],\n['))
-                logger.debug(str(sheet_i)+'_'+sheet_name+'[:5]=' + str(table[:5]))
+                # logger.debug(str(sheet_i)+'_'+sheet_name+'[:5]=' + str(table[:5]))
                 tables[str(sheet_i+1)+'_'+sheet_name] = table
 
         except Exception as e:
@@ -2397,7 +2376,7 @@ class Crawler:
                         break
 
                 # logger.debug(str(sheet_i)+'_'+sheet_name+'=' + str(table).replace('], [', '],\n['))
-                logger.debug(str(sheet_i)+'_'+sheet_name+'[:5]=' + str(table[:5]))
+                # logger.debug(str(sheet_i)+'_'+sheet_name+'[:5]=' + str(table[:5]))
                 tables[str(sheet_i+1)+'_'+sheet_name] = table
 
         except Exception as e:
@@ -2415,6 +2394,31 @@ class Crawler:
         logger.info('table_from_xlsx() ended, rc=' + str(len(tables)) \
                 + ' sheets=' + str({k:len(v) for k,v in tables.items()}))
         return tables
+
+    def table_from_linkeddata(self, table):
+        """
+        Linkeddata形式をテーブルに変換する。
+        """
+        logger = logging.getLogger(__name__)
+        logger.info('table_from_linkeddata() start.')
+        property = True 
+        link_data = [] 
+        for i in range(len(table)):
+            if len(table[i]) == 0 or len(table[i][0]) == 0:
+                continue;
+            if property:
+                if table[i][0][0] == '#': 
+                    if table[i][0] == '#property':
+                        link_data.append(['_id'] + table[i][1:])
+                        # property = False
+                    continue
+                else:
+                    property = False
+            link_data.append(table[i])
+        # logger.debug('link_data[:5]=' + str(link_data[:5]))
+        # 復帰
+        logger.info('table_from_linkeddata() ended, rc=' + str(len(link_data)))
+        return link_data
 
     def table_from_GeoJSON(self, content):
         """
@@ -2465,8 +2469,7 @@ class Crawler:
             table.append(row)
 
         # 復帰
-        logger.info('table_from_GeoJSON() ended, rc=' + str(len(table)) \
-                + ', table[:5]=' + str(table[:5]))
+        logger.info('table_from_GeoJSON() ended, rc=' + str(len(table)))
         return table
 
 def setup_logger(name, level, log_file='crawler.log', log_dir='log'):
@@ -2504,7 +2507,7 @@ if __name__ == '__main__':
     # 初期化
     rc = 0
     cobj = None
-    logger = setup_logger(__name__, logging.DEBUG)  # logging.INFO
+    logger = setup_logger(__name__, logging.DEBUG)  # logging.INFO/logging.DEBUG
     # 実行
     try:
         # パラメタチェック
