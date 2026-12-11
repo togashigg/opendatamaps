@@ -63,8 +63,8 @@
 
 　作成に際しては以下のソフトウェアを使用させて頂きました。感謝致します。
 
-  - [Ubuntu 24.04](https://ubuntu.com/)
-  - [Python 3.12](https://www.python.org/)
+  - [Ubuntu 26.04](https://ubuntu.com/)
+  - [Python 3.14](https://www.python.org/)
   - [requests](https://requests.readthedocs.io/en/latest/)
   - [BeautifulSoup](https://www.crummy.com/software/BeautifulSoup/)
   - [PostgreSQL](https://www.postgresql.org/)
@@ -1171,7 +1171,7 @@ Effective as of: December 14, 2020
 © 2026 Docker Inc. All rights reserved | Terms of Service | Privacy | Legal
 ```
 
-  - [Ubuntu 24.04](https://canonical.com/legal/intellectual-property-policy)
+  - [Ubuntu 26.04](https://canonical.com/legal/intellectual-property-policy)
 ```
 15 July 2015
 ----
@@ -1272,9 +1272,9 @@ We may make changes to this IPRights Policy from time to time. Please check this
     © 2026 Canonical Ltd.
 ```
 
-  - [Python 3.12](https://docs.python.org/ja/3.12/license.html)
+  - [Python 3.14](https://docs.python.org/ja/3.14/license.html)
 
-    「Terms and conditions for accessing or otherwise using Python」の一部のみを引用しました。全体は、[歴史とライセンス](https://docs.python.org/ja/3.12/license.html)を直接参照して下さい。
+    「Terms and conditions for accessing or otherwise using Python」の一部のみを引用しました。全体は、[歴史とライセンス](https://docs.python.org/ja/3.14/license.html)を直接参照して下さい。
 ```
 Python software and documentation are licensed under the Python Software Foundation License Version 2.
 
@@ -1292,7 +1292,7 @@ PYTHON SOFTWARE FOUNDATION LICENSE VERSION 2
    analyze, test, perform and/or display publicly, prepare derivative works,
    distribute, and otherwise use Python alone or in any derivative
    version, provided, however, that PSF's License Agreement and PSF's notice of
-   copyright, i.e., "Copyright © 2001-2023 Python Software Foundation; All Rights
+   copyright, i.e., "Copyright © 2001 Python Software Foundation; All Rights
    Reserved" are retained in Python alone or in any derivative version
    prepared by Licensee.
 
@@ -1324,7 +1324,7 @@ PYTHON SOFTWARE FOUNDATION LICENSE VERSION 2
 8. By copying, installing or otherwise using Python, Licensee agrees
    to be bound by the terms and conditions of this License Agreement.
 ---
-© Copyright 2001-2025, Python Software Foundation.
+© Copyright 2001 Python Software Foundation.
 ```
 
   - [requests](https://github.com/requests/requests-docs-jp/blob/master/LICENSE)

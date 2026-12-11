@@ -7,8 +7,9 @@
 #             -e POSTGRESQL_USER -e POSTGRESQL_PASS \
 #             opendatamaps
 # base image
-FROM   python:3.12-slim
-MAINTAINER togashigg <KGG03575@nifty.com>
+FROM   python:3.14-slim
+# MAINTAINER togashigg <KGG03575@nifty.com>
+LABEL  MAINTAINER="togashigg <KGG03575@nifty.com>"
 # 初期化処理
 RUN    apt-get update && apt-get -y upgrade \
     && apt-get clean \
@@ -49,6 +50,7 @@ RUN    pip3 install --no-cache-dir -r requirements.txt
 # アプリケーションをインストール
 ADD    . /app/
 # Djangoを常駐化
-ENTRYPOINT python3 manage.py runserver 0.0.0.0:8080 --insecure
+# ENTRYPOINT python3 manage.py runserver 0.0.0.0:8080 --insecure
+ENTRYPOINT ["/usr/local/bin/python3", "manage.py", "runserver", "0.0.0.0:8080", "--insecure"]
 EXPOSE 8080
 
