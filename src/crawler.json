@@ -125,8 +125,8 @@
 			"code": "010006",
 			"webapi": "CKAN",
 			"CKAN": {
-				"api_url": "https://www.harp.lg.jp/opendata/api/",
-				"package_list": "package_list"
+				"api_url": "https://ckan.hoda.jp/api/action/",
+				"package_list": "package_list?limit=0"
 			},
 			"crawling_monthly_days": [1]
 		},
