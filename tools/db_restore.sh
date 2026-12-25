@@ -17,6 +17,7 @@
 
 DOCKER_COMPOSE_DIR="."
 DATETIME="$(date '+%Y%m%d%H%M%S')"
+DB_CONTAINER="docker-db-1"
 DB_DIR="$DOCKER_COMPOSE_DIR/db"
 DB_LOG="$DB_DIR/db_restore_$DATETIME.log"
 PRINT_LOG='tail -n +$LOG_L $DB_LOG; LOG_L=$((`wc -l $DB_LOG | cut -d " " -f 1` + 1)); echo "..."'
@@ -50,7 +51,7 @@ echo "  log    file: $DB_LOG" >> $DB_LOG
 
 echo "# docker-compose down" >> $DB_LOG
 eval $PRINT_LOG
-DOCKER_PS=`docker-compose ps | grep "docker_db_1" | wc -l`
+DOCKER_PS=`docker-compose ps | grep "$DB_CONTAINER" | wc -l`
 if [ $DOCKER_PS -gt 0 ]; then
     docker-compose down >> $DB_LOG 2>&1
     echo "docker-compose down ended, rc=$?" >> $DB_LOG
@@ -67,7 +68,7 @@ sleep 5	# wait for safety
 
 echo "# psql -U \$POSTGRESQL_USER \$POSTGRESQL_DBNAME (recreate SCHEMA public)" >> $DB_LOG
 eval $PRINT_LOG
-docker exec -i docker_db_1 psql -U $POSTGRESQL_USER $POSTGRESQL_DBNAME << EOS >> $DB_LOG 2>&1
+docker exec -i $DB_CONTAINER psql -U $POSTGRESQL_USER $POSTGRESQL_DBNAME << EOS >> $DB_LOG 2>&1
 SELECT current_schema;
 DROP SCHEMA public CASCADE;
 CREATE SCHEMA public;
@@ -79,24 +80,24 @@ echo "DROP and CREATE SCHEMA public ended, rc=$rc" >> $DB_LOG
 echo "# gzip -cd $DB_BACKUP | psql -U \$POSTGRESQL_USER \$POSTGRESQL_DBNAME" >> $DB_LOG
 eval $PRINT_LOG
 echo "..."
-gzip -cd $DB_BACKUP | docker exec -i docker_db_1 psql -U $POSTGRESQL_USER $POSTGRESQL_DBNAME
+gzip -cd $DB_BACKUP | docker exec -i $DB_CONTAINER psql -U $POSTGRESQL_USER $POSTGRESQL_DBNAME
 rc=$?
 echo "restore DB tables, rc=$rc" >> $DB_LOG
 
 echo "# print database information." >> $DB_LOG
 eval $PRINT_LOG
-docker exec -i docker_db_1 psql -qV $POSTGRESQL_DBNAME $POSTGRESQL_USER >> $DB_LOG
-docker exec -i docker_db_1 psql -q \
+docker exec -i $DB_CONTAINER psql -qV $POSTGRESQL_DBNAME $POSTGRESQL_USER >> $DB_LOG
+docker exec -i $DB_CONTAINER psql -q \
         -c "\\d localitycode" $POSTGRESQL_DBNAME $POSTGRESQL_USER >> $DB_LOG
-docker exec -i docker_db_1 psql -q \
+docker exec -i $DB_CONTAINER psql -q \
 	-c "SELECT COUNT(*) AS "レコード数" FROM localitycode;" \
 	$POSTGRESQL_DBNAME $POSTGRESQL_USER >> $DB_LOG
-docker exec -i docker_db_1 psql -q \
+docker exec -i $DB_CONTAINER psql -q \
         -c "\\d opendatamaps" $POSTGRESQL_DBNAME $POSTGRESQL_USER >> $DB_LOG
-docker exec -i docker_db_1 psql -q \
+docker exec -i $DB_CONTAINER psql -q \
 	-c "SELECT COUNT(*) AS "レコード数" FROM opendatamaps;" \
 	$POSTGRESQL_DBNAME $POSTGRESQL_USER >> $DB_LOG
-docker exec -i docker_db_1 psql -q \
+docker exec -i $DB_CONTAINER psql -q \
         -c "SELECT MAX(l.state_name) AS "都道府県名",COUNT(*) AS "レコード数" \
                 FROM opendatamaps o JOIN localitycode l ON o.locality_code = l.code \
                 GROUP BY l.state_name ORDER BY l.state_name;" \
